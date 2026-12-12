@@ -1,0 +1,37 @@
+# TP DevOps 2.3.2 – Pile ELK (dans /opt/elk sur le VPS). ELK_VERSION est fixée dans .env.
+# Vérifier le nom exact des volumes de logs avec : docker volume ls
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:${ELK_VERSION}
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"   # acceptable uniquement car le port n'est jamais publié
+      ES_JAVA_OPTS: -Xms1g -Xmx1g
+    volumes: ["es-data:/usr/share/elasticsearch/data"]
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:${ELK_VERSION}
+    restart: unless-stopped
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+    ports: ["127.0.0.1:5601:5601"]
+    depends_on: [elasticsearch]
+
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:${ELK_VERSION}
+    restart: unless-stopped
+    user: root
+    command: ["--strict.perms=false"]
+    volumes:
+      - ./filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - kmerquiz-prod_app-logs:/logs/prod:ro
+      - kmerquiz-staging_app-logs:/logs/staging:ro
+    depends_on: [elasticsearch]
+
+volumes:
+  es-data:
+  kmerquiz-prod_app-logs:
+    external: true
+  kmerquiz-staging_app-logs:
+    external: true

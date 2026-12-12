@@ -1,0 +1,28 @@
+filebeat.inputs:
+  - type: filestream
+    id: kmerquiz-prod
+    paths: ["/logs/prod/*.json"]
+    parsers:
+      - ndjson:
+          target: ""
+          overwrite_keys: true
+          add_error_key: true
+    fields: { env: production }
+    fields_under_root: true
+
+  - type: filestream
+    id: kmerquiz-staging
+    paths: ["/logs/staging/*.json"]
+    parsers:
+      - ndjson:
+          target: ""
+          overwrite_keys: true
+          add_error_key: true
+    fields: { env: staging }
+    fields_under_root: true
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+
+setup.kibana:
+  host: "http://kibana:5601"

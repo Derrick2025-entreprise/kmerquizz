@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: kmerquiz
+    folder: KmerQuiz
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

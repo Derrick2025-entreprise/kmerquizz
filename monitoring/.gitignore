@@ -1,0 +1,3 @@
+# Secrets de la supervision : jamais dans Git
+.env
+alertmanager/smtp_password

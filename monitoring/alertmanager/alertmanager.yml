@@ -1,0 +1,17 @@
+# TP DevOps 2.4.2 – Remplacer les adresses. Le mot de passe d'application Gmail (jamais celui du compte)
+# est dans alertmanager/smtp_password, fichier non commité (voir monitoring/.gitignore).
+route:
+  receiver: equipe-kmerquiz
+  group_by: [alertname, env]
+  group_wait: 30s
+  repeat_interval: 4h
+
+receivers:
+  - name: equipe-kmerquiz
+    email_configs:
+      - to: "equipe.kmerquiz@exemple.cm"
+        from: "alertes.kmerquiz@gmail.com"
+        smarthost: "smtp.gmail.com:587"
+        auth_username: "alertes.kmerquiz@gmail.com"
+        auth_password_file: /etc/alertmanager/smtp_password
+        send_resolved: true

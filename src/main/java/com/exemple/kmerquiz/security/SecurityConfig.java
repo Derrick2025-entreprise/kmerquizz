@@ -66,7 +66,11 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/refresh").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/users").permitAll()
                         .requestMatchers("/error").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/info").permitAll()
+                        // Page d'accueil statique (src/main/resources/static/index.html)
+                        .requestMatchers(HttpMethod.GET, "/", "/index.html").permitAll()
+                        // TP DevOps 2.1.3 : Prometheus ne présente pas de JWT. Acceptable car Nginx bloque /actuator/
+                        // depuis Internet et le port n'est publié que sur 127.0.0.1. /health/** pour les sondes k8s.
+                        .requestMatchers("/actuator/health/**", "/actuator/info", "/actuator/prometheus").permitAll()
                         .requestMatchers("/actuator/**").hasRole("ADMIN")
                         .requestMatchers("/api/auth/me").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/users").hasAuthority(USER_READ.getPermission())

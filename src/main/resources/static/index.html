@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>KmerQuiz API</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; color: #222; }
+        code { background: #f2f2f2; padding: 2px 6px; border-radius: 4px; }
+        li { margin: 6px 0; }
+    </style>
+</head>
+<body>
+<h1>KmerQuiz API</h1>
+<p>L'application est démarrée. C'est une API REST : les ressources sont sous <code>/api/**</code> et demandent un JWT.</p>
+<h2>Endpoints publics</h2>
+<ul>
+    <li><code>POST /api/auth/register</code> — créer un compte</li>
+    <li><code>POST /api/auth/login</code> — obtenir un JWT</li>
+    <li><a href="/actuator/health"><code>GET /actuator/health</code></a> — état de santé</li>
+    <li><a href="/actuator/info"><code>GET /actuator/info</code></a> — version de l'application</li>
+</ul>
+<h2>Endpoints protégés (header <code>Authorization: Bearer &lt;token&gt;</code>)</h2>
+<ul>
+    <li><code>/api/categories</code>, <code>/api/questions</code>, <code>/api/quizzes</code>, <code>/api/difficulties</code>, <code>/api/users</code></li>
+</ul>
+</body>
+</html>

@@ -149,6 +149,12 @@ class SecurityIT {
     }
 
     @Test
+    @DisplayName("TP DevOps 2.1.3 : /actuator/prometheus sans jeton -> 200 (scrape Prometheus)")
+    void prometheusEndpoint_shouldBePublic() throws Exception {
+        mockMvc.perform(get("/actuator/prometheus")).andExpect(status().isOk());
+    }
+
+    @Test
     @DisplayName("Actuator loggers par un PLAYER -> 403")
     void playerOnActuatorLoggers_shouldBeForbidden() throws Exception {
         mockMvc.perform(get("/actuator/loggers").header("Authorization", "Bearer " + playerToken()))

@@ -1,0 +1,47 @@
+groups:
+  - name: kmerquiz
+    rules:
+      - alert: KmerQuizIndisponible
+        expr: up{job="kmerquiz", env="production"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "KmerQuiz ({{ $labels.env }}) ne répond plus"
+
+      - alert: TauxErreur5xxEleve
+        expr: |
+          sum(rate(http_server_requests_seconds_count{env="production", status=~"5.."}[5m]))
+            / sum(rate(http_server_requests_seconds_count{env="production"}[5m])) > 0.05
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "Plus de 5 % de réponses 5xx depuis 5 minutes"
+
+      - alert: LatenceElevee
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{env="production", uri!~"/actuator.*"}[5m]))) > 1
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "95e centile du temps de réponse au-dessus de 1 s"
+
+      - alert: CPUSature
+        expr: 100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 85
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "CPU du VPS au-dessus de 85 % depuis 10 minutes"
+
+      - alert: MemoireSaturee
+        expr: 100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 90
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Mémoire du VPS utilisée à plus de 90 %"
+
+      - alert: DisquePresquePlein
+        expr: 100 * node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} < 10
+        for: 15m
+        labels: { severity: critical }
+        annotations:
+          summary: "Moins de 10 % d'espace libre sur le disque du VPS"

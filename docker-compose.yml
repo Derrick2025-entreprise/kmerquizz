@@ -30,7 +30,17 @@ services:
       - "127.0.0.1:${APP_PORT:-8009}:8009"
     volumes:
       - app-logs:/app/logs
+    # TP DevOps 2.1.4 : réseau de supervision (créé une fois : docker network create monitoring)
+    networks:
+      default:
+      monitoring:
+        # Nom vu par Prometheus : MONITORING_ALIAS=kmerquiz-staging dans le .env du dossier staging
+        aliases: ["${MONITORING_ALIAS:-kmerquiz-prod}"]
 
 volumes:
   db-data:
   app-logs:
+
+networks:
+  monitoring:
+    external: true
